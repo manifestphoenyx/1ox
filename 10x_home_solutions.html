@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>10K Home Solutions - Vision & Strategy</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f5f5f5;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666666;
+            --accent-red: #ff3b3b;
+            --accent-orange: #ff8a00;
+            --card-bg: rgba(255,255,255,0.95);
+            --card-border: rgba(255,59,59,0.2);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0f0f0f;
+            --bg-secondary: #1a1a1a;
+            --text-primary: #ffffff;
+            --text-secondary: #aaaaaa;
+            --card-bg: rgba(26,26,26,0.8);
+            --card-border: rgba(255,59,59,0.3);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            transition: background 0.3s ease, color 0.3s ease;
+            line-height: 1.6;
+        }
+
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: var(--card-bg);
+            border: 2px solid var(--card-border);
+            border-radius: 50px;
+            padding: 12px 24px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(255,59,59,0.3);
+        }
+
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            padding: 2rem;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,59,59,0.1) 0%, transparent 70%);
+            animation: pulse 15s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.3; }
+            50% { transform: scale(1.2); opacity: 0.6; }
+        }
+
+        .logo-container {
+            margin-bottom: 2rem;
+            animation: fadeInDown 1s ease-out;
+            position: relative;
+            z-index: 10;
+        }
+
+        .logo-container img {
+            max-width: 300px;
+            width: 100%;
+            height: auto;
+            filter: drop-shadow(0 0 30px rgba(255,59,59,0.5));
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero-title {
+            font-size: clamp(2rem, 8vw, 4rem);
+            font-weight: 900;
+            background: linear-gradient(45deg, var(--accent-red), var(--accent-orange));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+            animation: fadeInUp 1s ease-out 0.3s both;
+            text-align: center;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(1rem, 4vw, 1.8rem);
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            animation: fadeInUp 1s ease-out 0.6s both;
+            text-align: center;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section {
+            padding: 4rem 1.5rem;
+            position: relative;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: clamp(1.8rem, 6vw, 3rem);
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 3rem;
+            background: linear-gradient(45deg, var(--text-primary), var(--accent-red));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+
+        .section-title.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+            transition: all 0.4s ease;
+            opacity: 0;
+            transform: translateY(50px);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,59,59,0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .card:hover::before {
+            left: 100%;
+        }
+
+        .card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(255,59,59,0.2);
+            border-color: var(--accent-red);
+        }
+
+        .card-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            display: inline-block;
+        }
+
+        .card-title {
+            font-size: clamp(1.2rem, 4vw, 1.6rem);
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--accent-red);
+        }
+
+        .card-content {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            font-size: clamp(0.9rem, 2vw, 1rem);
+        }
+
+        .card-content ul {
+            list-style: none;
+            margin-top: 1rem;
+        }
+
+        .card-content li {
+            padding: 0.5rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        .card-content li::before {
+            content: '•';
+            position: absolute;
+            left: 0;
+            color: var(--accent-red);
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .cta-section {
+            background: linear-gradient(135deg, var(--accent-red) 0%, var(--accent-orange) 100%);
+            padding: 4rem 2rem;
+            text-align: center;
+            margin-top: 4rem;
+            border-radius: 30px;
+        }
+
+        .cta-title {
+            font-size: clamp(1.8rem, 6vw, 3rem);
+            font-weight: 900;
+            margin-bottom: 1.5rem;
+            color: #ffffff;
+        }
+
+        .cta-button {
+            display: inline-block;
+            padding: 1.2rem 3rem;
+            background: #ffffff;
+            color: var(--accent-red);
+            text-decoration: none;
+            border-radius: 50px;
+            font-size: clamp(1rem, 3vw, 1.3rem);
+            font-weight: 700;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .cta-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+        }
+
+        .questions-section {
+            background: var(--bg-secondary);
+            padding: 5rem 2rem;
+            margin-top: 4rem;
+        }
+
+        .accordion {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .accordion-item {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 15px;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease-out;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+
+        .accordion-item.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .accordion-header {
+            padding: 1.5rem 2rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+            background: var(--card-bg);
+        }
+
+        .accordion-header:hover {
+            background: rgba(255,59,59,0.05);
+        }
+
+        .accordion-header h3 {
+            font-size: clamp(1.1rem, 3vw, 1.4rem);
+            font-weight: 700;
+            color: var(--accent-red);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .accordion-number {
+            background: linear-gradient(45deg, var(--accent-red), var(--accent-orange));
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            font-weight: 900;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .accordion-icon {
+            font-size: 1.5rem;
+            transition: transform 0.3s ease;
+            color: var(--accent-orange);
+        }
+
+        .accordion-item.active .accordion-icon {
+            transform: rotate(180deg);
+        }
+
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out;
+            padding: 0 2rem;
+        }
+
+        .accordion-item.active .accordion-content {
+            max-height: 2000px;
+            padding: 0 2rem 2rem 2rem;
+        }
+
+        .question-group {
+            margin-bottom: 2rem;
+        }
+
+        .question-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .question-group h4 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--accent-orange);
+        }
+
+        .question-group ul {
+            list-style: none;
+            margin-top: 0.5rem;
+        }
+
+        .question-group ul li {
+            padding: 0.6rem 0 0.6rem 1.5rem;
+            position: relative;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .question-group ul li::before {
+            content: '?';
+            position: absolute;
+            left: 0;
+            color: var(--accent-orange);
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        @media (max-width: 768px) {
+            .section { padding: 3rem 1rem; }
+            .cards-grid { grid-template-columns: 1fr; }
+            .theme-toggle { top: 10px; right: 10px; padding: 10px 20px; }
+            .accordion-header { padding: 1.2rem 1.5rem; }
+            .accordion-item.active .accordion-content { padding: 0 1.5rem 1.5rem 1.5rem; }
+            .questions-section { padding: 3rem 1rem; }
+        }
+    </style>
+</head>
+<body data-theme="light">
+    <button class="theme-toggle" onclick="toggleTheme()">
+        <span id="theme-icon">☀️</span>
+        <span id="theme-text">Light</span>
+    </button>
+
+    <section class="hero">
+        <div class="logo-container">
+            <img src="https://raw.githubusercontent.com/user-attachments/assets/10x-home-advantage-logo.png" alt="10K Home Advantage" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div style="display:none; font-size: 3rem; font-weight: 900; color: #ff3b3b;">10✗ HOME<br>ADVANTAGE</div>
+        </div>
+        <h1 class="hero-title">Vision & Strategy</h1>
+        <p class="hero-subtitle">Prepared for Stakeholders & Investors</p>
+    </section>
+
+    <section class="section" style="background: var(--bg-secondary);">
+        <div class="container">
+            <h2 class="section-title">Core Vision</h2>
+            <div class="cards-grid">
+                <div class="card">
+                    <div class="card-icon">🎯</div>
+                    <h3 class="card-title">Market Consolidation</h3>
+                    <div class="card-content">
+                        <p>Consolidate fragmented residential services market through strategic multi-brand, multi-vertical ecosystem.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🏠</div>
+                    <h3 class="card-title">Roofing as Anchor</h3>
+                    <div class="card-content">
+                        <p>Launch with roofing as the flagship vertical, establishing trust and credibility in the market.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🌟</div>
+                    <h3 class="card-title">Service Expansion</h3>
+                    <div class="card-content">
+                        <p>Strategic expansion into pressure washing, restoration, landscaping, and flooring services.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🏗️</div>
+                    <h3 class="card-title">Scalable Architecture</h3>
+                    <div class="card-content">
+                        <p>Cookie-cutter business architecture enabling rapid deployment and consistent quality.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon">❤️</div>
+                    <h3 class="card-title">Community-Driven Network</h3>
+                    <div class="card-content">
+                        <p>Owner-operator network fostering family-style culture and community engagement.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title">Business Model</h2>
+            <div class="cards-grid">
+                <div class="card">
+                    <div class="card-icon">🤝</div>
+                    <h3 class="card-title">Franchise-Like, Contract-Based</h3>
+                    <div class="card-content">
+                        <p>Franchise-style model with contract-based partnerships, giving operators independence while maintaining brand standards.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon">👥</div>
+                    <h3 class="card-title">Independent Ownership</h3>
+                    <div class="card-content">
+                        <p>Service providers retain ownership and autonomy while leveraging our systems and brand power.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🎪</div>
+                    <h3 class="card-title">Community & Charity</h3>
+                    <div class="card-content">
+                        <p>Build trust through community events and charitable initiatives that give back to local neighborhoods.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon">👨‍👩‍👧‍👦</div>
+                    <h3 class="card-title">Family-Style Culture</h3>
+                    <div class="card-content">
+                        <p>Owner-operators foster a family-style culture creating lasting relationships with customers.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon">📈</div>
+                    <h3 class="card-title">Vertical Expansion Strategy</h3>
+                    <div class="card-content">
+                        <p>Growth through strategic vertical expansion, adding complementary services to maximize customer value.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" style="background: var(--bg-secondary);">
+        <div class="container">
+            <h2 class="section-title">Technology Layer</h2>
+            <div class="cards-grid">
+                <div class="card">
+                    <div class="card-icon">💼</div>
+                    <h3 class="card-title">CRM & Project Management</h3>
+                    <div class="card-content">
+                        <ul>
+                            <li>Aspire CRM for core business processes</li>
+                            <li>Feous for comprehensive project management</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🌐</div>
+                    <h3 class="card-title">Customer Portal (SSO)</h3>
+                    <div class="card-content">
+                        <ul>
+                            <li>Single sign-on access for convenience</li>
+                            <li>Contracts and warranties management</li>
+                            <li>Interactive design tools and visualizations</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon">⚙️</div>
+                    <h3 class="card-title">ERP & P&L</h3>
+                    <div class="card-content">
+                        <p>Mini-ERP implementation for operational efficiency and real-time P&L tracking across all verticals.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon">📞</div>
+                    <h3 class="card-title">Call Center</h3>
+                    <div class="card-content">
+                        <p>5/9 enterprise-level support system for superior customer service and lead management.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🤖</div>
+                    <h3 class="card-title">Automation</h3>
+                    <div class="card-content">
+                        <ul>
+                            <li>Automated onboarding processes</li>
+                            <li>Intelligent scheduling systems</li>
+                            <li>Streamlined procurement workflows</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title">Marketing & Growth Engine</h2>
+            <div class="cards-grid">
+                <div class="card">
+                    <div class="card-icon">📺</div>
+                    <h3 class="card-title">Media Company Approach</h3>
+                    <div class="card-content">
+                        <p>Operate as a media company documenting our entire journey, creating authentic content that resonates.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🎬</div>
+                    <h3 class="card-title">Reality Show Pilot</h3>
+                    <div class="card-content">
+                        <p>Develop reality show pilot as a powerful marketing tool showcasing real transformations and stories.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon">📱</div>
+                    <h3 class="card-title">Social Media-First</h3>
+                    <div class="card-content">
+                        <p>Social media-first branding strategy to build awareness and engage directly with our audience.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🔍</div>
+                    <h3 class="card-title">Transparency & Trust</h3>
+                    <div class="card-content">
+                        <p>Radical transparency in all communications builds early loyalty and lasting customer relationships.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🌟</div>
+                    <h3 class="card-title">Lifestyle & Community</h3>
+                    <div class="card-content">
+                        <p>Position as a lifestyle brand with deep community roots, not just another service provider.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" style="background: var(--bg-secondary);">
+        <div class="container">
+            <h2 class="section-title">Customer Experience</h2>
+            <div class="cards-grid">
+                <div class="card">
+                    <div class="card-icon">🎨</div>
+                    <h3 class="card-title">Interactive Design Tools</h3>
+                    <div class="card-content">
+                        <p>Advanced rendering and visualization tools allowing customers to see their projects before they begin.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon">📸</div>
+                    <h3 class="card-title">Before/After Documentation</h3>
+                    <div class="card-content">
+                        <p>Comprehensive before and after images with real-time schedule updates throughout the project.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon">📋</div>
+                    <h3 class="card-title">Centralized Documents</h3>
+                    <div class="card-content">
+                        <p>All contracts and warranties accessible in one secure, easy-to-navigate location.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon">💳</div>
+                    <h3 class="card-title">Flexible Financing</h3>
+                    <div class="card-content">
+                        <p>Multiple financing options for large projects making premium services accessible to more homeowners.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🤲</div>
+                    <h3 class="card-title">Community & Charity</h3>
+                    <div class="card-content">
+                        <p>Every project includes community and charity tie-ins, giving customers a sense of purpose and impact.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title">Current Gaps / Needs</h2>
+            <div class="cards-grid">
+                <div class="card">
+                    <div class="card-icon">👨‍💼</div>
+                    <h3 class="card-title">CRM Specialist</h3>
+                    <div class="card-content">
+                        <p>Need dedicated CRM specialist (no dedicated resources currently) to manage and optimize systems.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🌐</div>
+                    <h3 class="card-title">Customer Portal Development</h3>
+                    <div class="card-content">
+                        <p>Customer portal development required for seamless digital experience and self-service capabilities.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🛠️</div>
+                    <h3 class="card-title">Infrastructure Build</h3>
+                    <div class="card-content">
+                        <p>Build scalable infrastructure for procurement and scheduling to support rapid growth.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon">⚙️</div>
+                    <h3 class="card-title">Mini-ERP Implementation</h3>
+                    <div class="card-content">
+                        <p>Mini-ERP implementation for efficiency needed to streamline operations across verticals.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🚀</div>
+                    <h3 class="card-title">Scalable Platform</h3>
+                    <div class="card-content">
+                        <p>Scalable platform for vertical growth essential for expanding into new service categories.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" style="background: var(--bg-secondary);">
+        <div class="container">
+            <h2 class="section-title">Summary of Vision</h2>
+            <div class="cards-grid">
+                <div class="card">
+                    <div class="card-icon">🌍</div>
+                    <h3 class="card-title">Service Ecosystem</h3>
+                    <div class="card-content">
+                        <p>Socially-driven, tech-enabled service ecosystem built for scale and community impact.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🏠</div>
+                    <h3 class="card-title">Roofing Flagship</h3>
+                    <div class="card-content">
+                        <p>Roofing flagship with adjacent services creating comprehensive home solutions platform.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon">💻</div>
+                    <h3 class="card-title">Technology Stack</h3>
+                    <div class="card-content">
+                        <p>Comprehensive tech: CRM, ERP, automation, and customer portal for operational excellence.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon">👨‍👩‍👧‍👦</div>
+                    <h3 class="card-title">Operator Culture</h3>
+                    <div class="card-content">
+                        <p>Community and owner-operator culture fostering family values and lasting partnerships.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon">📱</div>
+                    <h3 class="card-title">Marketing Innovation</h3>
+                    <div class="card-content">
+                        <p>Media and marketing innovation building brand awareness and customer loyalty.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon">📊</div>
+                    <h3 class="card-title">Scalable Model</h3>
+                    <div class="card-content">
+                        <p>Proven scalable model designed for sustainable long-term growth and market leadership.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="cta-section">
+                <h2 class="cta-title">Ready to Transform Home Services?</h2>
+                <p style="font-size: clamp(1rem, 3vw, 1.3rem); margin-bottom: 2rem; opacity: 0.9; color: white;">
+                    Join us in building the future of residential services
+                </p>
+                <a href="#" class="cta-button">Partner With Us</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="questions-section">
+        <div class="container">
+            <h2 class="section-title" style="opacity: 1; transform: translateY(0);">Questions for Leadership</h2>
+            
+            <div class="accordion">
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <h3><span class="accordion-number">1</span> Vision & Strategy</h3>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="question-group">
+                            <h4>Assumptions to Confirm</h
